@@ -6,6 +6,9 @@
   "author": "",
   "type": "module",
   "main": "src/main.ts",
+  "engines": {
+    "node": "24.5.0"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "tsx src/main.ts",
