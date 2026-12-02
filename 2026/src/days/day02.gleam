@@ -27,8 +27,19 @@ pub fn part1(input: String) -> Result(String, String) {
   Ok(int.to_string(final_state.distance))
 }
 
-pub fn part2(_input: String) -> Result(String, String) {
-  Error("Not implemented")
+pub fn part2(input: String) -> Result(String, String) {
+  use waypoints <- result.try(parse(input))
+
+  let optimized_waypoints = rewrite_waypoints(waypoints)
+
+  let final_state =
+    step(State(
+      current: Red,
+      remaining_waypoints: optimized_waypoints,
+      distance: 0,
+    ))
+
+  Ok(int.to_string(final_state.distance))
 }
 
 // --- end entrypoints ---
@@ -57,14 +68,14 @@ pub fn step(state: State) -> State {
       step(State(
         current: next_waypoint,
         remaining_waypoints: waypoints,
-        distance: state.distance + dist(state.current, next_waypoint),
+        distance: state.distance + dist(from: state.current, to: next_waypoint),
       ))
     }
     [] -> state
   }
 }
 
-pub fn dist(from: Waypoint, to: Waypoint) -> Int {
+pub fn dist(from from: Waypoint, to to: Waypoint) -> Int {
   { { position(to) - position(from) + 5 } % 6 } + 1
 }
 
@@ -77,4 +88,14 @@ pub fn position(w: Waypoint) -> Int {
     Blue -> 4
     Violet -> 5
   }
+}
+
+pub fn rewrite_waypoints(waypoints: List(Waypoint)) -> List(Waypoint) {
+  waypoints
+  |> list.sort(fn(a, b) { int.compare(key(a), key(b)) })
+}
+
+// calculate a sort key for a waypoint, sorting Red first, then the remaining waypoints in reverse order (Violet, Blue, Green, Yellow, Orange)
+pub fn key(a: Waypoint) -> Int {
+  { 6 - position(a) } % 6
 }

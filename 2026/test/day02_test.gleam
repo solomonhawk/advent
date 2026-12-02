@@ -161,3 +161,26 @@ pub fn part1_starts_from_red_test() {
   assert day02.part1("o") == Ok("1")
   assert day02.part1("r") == Ok("6")
 }
+
+pub fn rewrite_waypoints_reorders_waypoints_into_rvbgyo_test() {
+  assert day02.rewrite_waypoints([
+      Red,
+      Blue,
+      Red,
+      Orange,
+      Green,
+      Yellow,
+      Red,
+      Violet,
+    ])
+    == [Red, Red, Red, Violet, Blue, Green, Yellow, Orange]
+}
+
+pub fn key_test() {
+  assert day02.key(Red) == 0
+  assert day02.key(Violet) == 1
+  assert day02.key(Blue) == 2
+  assert day02.key(Green) == 3
+  assert day02.key(Yellow) == 4
+  assert day02.key(Orange) == 5
+}
