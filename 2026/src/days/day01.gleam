@@ -2,49 +2,47 @@ import gleam/dict
 import gleam/int
 import gleam/list
 import gleam/option.{None, Some}
+import gleam/order
+import gleam/pair
 import gleam/result
 import gleam/string
 
+pub type AOCDirection {
+  Asc
+  Desc
+}
+
+// --- entrypoints ---
+
 pub fn part1(input: String) -> Result(String, String) {
-  case parse(input) {
-    Ok(ints) -> {
-      group_by(ints)
-      |> sort_by_occurrence()
-      |> solve()
-      |> int.to_string
-      |> Ok()
-    }
-    Error(error) -> Error(error.error)
-  }
+  solve(input, Desc)
 }
 
 pub fn part2(input: String) -> Result(String, String) {
-  case parse(input) {
-    Ok(ints) -> {
-      group_by(ints)
-      |> sort_by_occurrence()
-      |> list.reverse()
-      |> solve()
-      |> int.to_string
-      |> Ok()
-    }
-    Error(error) -> Error(error.error)
-  }
+  solve(input, Asc)
 }
 
-pub type AOCError {
-  ParseError(error: String)
+// --- end entrypoints ---
+
+fn solve(input: String, order: AOCDirection) -> Result(String, String) {
+  use ints <- result.try(parse(input))
+
+  group_by(ints)
+  |> sort_by_occurrence(order)
+  |> compute_product()
+  |> int.to_string
+  |> Ok
 }
 
-pub fn parse(input: String) -> Result(List(Int), AOCError) {
+pub fn parse(input: String) -> Result(List(Int), String) {
   string.trim(input)
   |> string.split("\n")
   |> list.try_map(parse_line)
 }
 
-fn parse_line(line: String) -> Result(Int, AOCError) {
+fn parse_line(line: String) -> Result(Int, String) {
   int.parse(line)
-  |> result.replace_error(ParseError("Invalid integer: " <> line))
+  |> result.replace_error("Invalid integer: " <> line)
 }
 
 pub fn group_by(ints: List(Int)) -> dict.Dict(Int, Int) {
@@ -58,20 +56,29 @@ pub fn group_by(ints: List(Int)) -> dict.Dict(Int, Int) {
   })
 }
 
-pub fn sort_by_occurrence(grouped: dict.Dict(Int, Int)) -> List(#(Int, Int)) {
+pub fn sort_by_occurrence(
+  grouped grouped: dict.Dict(Int, Int),
+  in direction: AOCDirection,
+) -> List(#(Int, Int)) {
+  let compare = case direction {
+    Asc -> int.compare
+    Desc -> order.reverse(int.compare)
+  }
+
   dict.to_list(grouped)
   |> list.sort(fn(a, b) {
-    let #(_, count_a) = a
-    let #(_, count_b) = b
-    int.compare(count_b, count_a)
+    let #(num_a, count_a) = a
+    let #(num_b, count_b) = b
+
+    order.break_tie(
+      in: compare(count_a, count_b),
+      with: int.compare(num_a, num_b),
+    )
   })
 }
 
-pub fn solve(entries: List(#(Int, Int))) -> Int {
+pub fn compute_product(entries: List(#(Int, Int))) -> Int {
   list.take(entries, 3)
-  |> list.map(fn(a) {
-    let #(v, _) = a
-    v
-  })
+  |> list.map(pair.first)
   |> int.product
 }

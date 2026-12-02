@@ -6,8 +6,7 @@ pub fn parse_trims_input_and_parses_integers_test() {
 }
 
 pub fn parse_returns_parse_error_with_invalid_input_test() {
-  assert day01.parse("1\nabc\n3\n")
-    == Error(day01.ParseError("Invalid integer"))
+  assert day01.parse("1\nabc\n3\n") == Error("Invalid integer: abc")
 }
 
 pub fn group_by_counts_ints_by_occurrences_test() {
@@ -16,10 +15,16 @@ pub fn group_by_counts_ints_by_occurrences_test() {
 }
 
 pub fn sort_by_occurrence_sorts_according_to_dict_values_test() {
-  assert day01.sort_by_occurrence(dict.from_list([#(2, 2), #(1, 1), #(3, 3)]))
+  let input = dict.from_list([#(2, 2), #(1, 1), #(3, 3)])
+
+  assert day01.sort_by_occurrence(input, day01.Desc)
     == [#(3, 3), #(2, 2), #(1, 1)]
+
+  assert day01.sort_by_occurrence(input, day01.Asc)
+    == [#(1, 1), #(2, 2), #(3, 3)]
 }
 
-pub fn solve_computes_top_3_product_test() {
-  assert day01.solve([#(5, 5), #(4, 4), #(3, 3), #(2, 2), #(1, 1)]) == 60
+pub fn compute_product_computes_top_3_product_test() {
+  assert day01.compute_product([#(5, 5), #(4, 4), #(3, 3), #(2, 2), #(1, 1)])
+    == 60
 }
