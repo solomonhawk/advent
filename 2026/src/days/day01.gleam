@@ -8,8 +8,7 @@ import gleam/string
 pub fn part1(input: String) -> Result(String, String) {
   case parse(input) {
     Ok(ints) -> {
-      ints
-      |> group_by()
+      group_by(ints)
       |> sort_by_occurrence()
       |> solve()
       |> int.to_string
@@ -28,16 +27,18 @@ pub type AOCError {
 }
 
 pub fn parse(input: String) -> Result(List(Int), AOCError) {
-  input
-  |> string.trim()
+  string.trim(input)
   |> string.split("\n")
-  |> list.try_map(int.parse)
-  |> result.map_error(fn(_) { ParseError("Invalid integer") })
+  |> list.try_map(parse_line)
+}
+
+fn parse_line(line: String) -> Result(Int, AOCError) {
+  int.parse(line)
+  |> result.replace_error(ParseError("Invalid integer: " <> line))
 }
 
 pub fn group_by(ints: List(Int)) -> dict.Dict(Int, Int) {
-  ints
-  |> list.fold(dict.new(), fn(acc, int) {
+  list.fold(ints, dict.new(), fn(acc, int) {
     dict.upsert(acc, int, fn(v) {
       case v {
         Some(n) -> n + 1
@@ -48,8 +49,7 @@ pub fn group_by(ints: List(Int)) -> dict.Dict(Int, Int) {
 }
 
 pub fn sort_by_occurrence(grouped: dict.Dict(Int, Int)) -> List(#(Int, Int)) {
-  grouped
-  |> dict.to_list()
+  dict.to_list(grouped)
   |> list.sort(fn(a, b) {
     let #(_, count_a) = a
     let #(_, count_b) = b
@@ -58,8 +58,7 @@ pub fn sort_by_occurrence(grouped: dict.Dict(Int, Int)) -> List(#(Int, Int)) {
 }
 
 pub fn solve(entries: List(#(Int, Int))) -> Int {
-  entries
-  |> list.take(3)
+  list.take(entries, 3)
   |> list.map(fn(a) {
     let #(v, _) = a
     v

@@ -31,6 +31,7 @@ pub fn part_number(part: Part) -> Int {
   }
 }
 
+// nolint: stringly_typed_error -- messages are user-facing CLI text asserted in tests
 pub fn parse(arguments: List(String)) -> Result(Selection, String) {
   parse_arguments(arguments, [], [Part1, Part2], False)
 }
@@ -43,54 +44,58 @@ pub fn run(
 ) -> List(Outcome) {
   list.flat_map(selection.days, fn(day) {
     case list.key_find(puzzles, day) {
+      // nolint: thrown_away_error -- key_find only fails with Nil, so nothing is lost
       Error(_) -> [
         report(DayError(day, "No puzzle entrypoint registered"), on_outcome),
       ]
-      Ok(puzzle) -> {
-        let path =
-          input_directory
-          <> "/day"
-          <> string.pad_start(int.to_string(day), to: 2, with: "0")
-          <> ".txt"
-
-        case simplifile.read(path) {
-          Error(simplifile.Enoent) -> [
-            report(
-              DayError(
-                day,
-                "Cannot read "
-                  <> path
-                  <> ": no such file. Run `make input DAY="
-                  <> int.to_string(day)
-                  <> "`.",
-              ),
-              on_outcome,
-            ),
-          ]
-          Error(error) -> [
-            report(
-              DayError(
-                day,
-                "Cannot read "
-                  <> path
-                  <> ": "
-                  <> simplifile.describe_error(error),
-              ),
-              on_outcome,
-            ),
-          ]
-          Ok(input) ->
-            list.map(selection.parts, fn(part) {
-              let result = case part {
-                Part1 -> puzzle.part1(input)
-                Part2 -> puzzle.part2(input)
-              }
-              report(PartResult(day, part, result), on_outcome)
-            })
-        }
-      }
+      Ok(puzzle) ->
+        run_day(day, puzzle, selection.parts, input_directory, on_outcome)
     }
   })
+}
+
+fn run_day(
+  day: Int,
+  puzzle: Puzzle,
+  parts: List(Part),
+  input_directory: String,
+  on_outcome: fn(Outcome) -> Nil,
+) -> List(Outcome) {
+  let path =
+    input_directory
+    <> "/day"
+    <> string.pad_start(int.to_string(day), to: 2, with: "0")
+    <> ".txt"
+
+  case simplifile.read(path) {
+    Ok(input) ->
+      list.map(parts, fn(part) {
+        let result = case part {
+          Part1 -> puzzle.part1(input)
+          Part2 -> puzzle.part2(input)
+        }
+        report(PartResult(day, part, result), on_outcome)
+      })
+    Error(error) -> [
+      report(DayError(day, read_error_message(day:, path:, error:)), on_outcome),
+    ]
+  }
+}
+
+fn read_error_message(
+  day day: Int,
+  path path: String,
+  error error: simplifile.FileError,
+) -> String {
+  case error {
+    simplifile.Enoent ->
+      "Cannot read "
+      <> path
+      <> ": no such file. Run `make input DAY="
+      <> int.to_string(day)
+      <> "`."
+    _ -> "Cannot read " <> path <> ": " <> simplifile.describe_error(error)
+  }
 }
 
 fn report(outcome: Outcome, on_outcome: fn(Outcome) -> Nil) -> Outcome {
@@ -98,6 +103,7 @@ fn report(outcome: Outcome, on_outcome: fn(Outcome) -> Nil) -> Outcome {
   outcome
 }
 
+// nolint: stringly_typed_error, label_possible -- private recursive helper behind parse
 fn parse_arguments(
   arguments: List(String),
   days: List(Int),

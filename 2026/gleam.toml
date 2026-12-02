@@ -9,3 +9,8 @@ simplifile = ">= 2.7.0 and < 3.0.0"
 
 [dev_dependencies]
 gleeunit = ">= 1.0.0 and < 2.0.0"
+glinter = ">= 2.19.2 and < 3.0.0"
+
+[tools.glinter.ignore]
+"src/days/*.gleam" = ["stringly_typed_error"]
+"src/utils/debug.gleam" = ["unused_exports", "label_possible"]
