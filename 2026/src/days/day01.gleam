@@ -18,8 +18,18 @@ pub fn part1(input: String) -> Result(String, String) {
   }
 }
 
-pub fn part2(_input: String) -> Result(String, String) {
-  Error("Not implemented")
+pub fn part2(input: String) -> Result(String, String) {
+  case parse(input) {
+    Ok(ints) -> {
+      group_by(ints)
+      |> sort_by_occurrence()
+      |> list.reverse()
+      |> solve()
+      |> int.to_string
+      |> Ok()
+    }
+    Error(error) -> Error(error.error)
+  }
 }
 
 pub type AOCError {
