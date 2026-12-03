@@ -48,7 +48,7 @@ make run DAYS="1 2" PART=1     # Several days
 gleam run -- --part 2 1 2     # Direct Gleam invocation
 ```
 
-Days 1 and 2 have entrypoints, but both parts are intentionally unimplemented.
+Days 1 to 3 are registered in [`src/advent_2026.gleam`](src/advent_2026.gleam).
 The runner reports missing inputs, unregistered days, and part errors, continues
 with other selected days, and exits nonzero if anything fails.
 
@@ -68,4 +68,9 @@ make watch     # Rerun all tests on changes
 
 Gleeunit discovers public functions ending in `_test` in the `test/` directory.
 For example, put day 3 tests in `test/day03_test.gleam`. Add sample inputs
-under `test/` rather than committing personal puzzle inputs.
+under `test/fixtures/` rather than committing personal puzzle inputs, and load
+them with `fixture.day(3)` (`test/fixtures/day03.txt`) or `fixture.load("name")`
+(`test/fixtures/name.txt`) from [`test/fixture.gleam`](test/fixture.gleam).
+
+`test/fixtures/day01.txt` is synthetic data for the runner tests, not a puzzle
+example.
