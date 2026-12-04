@@ -1,4 +1,4 @@
-.PHONY: run input test lint watch
+.PHONY: run input day test lint watch
 
 export DAY DAYS PART
 
@@ -7,6 +7,11 @@ run:
 
 input:
 	@bash scripts/get-input.sh "$$DAY"
+
+day:
+	@test -n "$$DAY" || { echo "Usage: make day DAY=4" >&2; exit 1; }
+	@npx --yes hygen@6 day new --day "$$DAY"
+	@gleam format src test
 
 test:
 	@gleam test
