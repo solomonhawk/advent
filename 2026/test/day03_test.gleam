@@ -1,7 +1,6 @@
-import days/day03.{Map, Point}
+import days/day03.{Map, Point, Square}
 import fixture
 import gleam/list
-import gleam/order
 import gleam/set
 
 pub fn parse_builds_map_from_grid_test() {
@@ -45,12 +44,10 @@ pub fn parse_returns_map_for_valid_input_test() {
 }
 
 pub fn build_square_returns_corners_test() {
-  assert day03.squares_are_equal(day03.build_square(Point(0, 0), 1), [
-    Point(0, 0),
-    Point(1, 0),
-    Point(1, 1),
-    Point(0, 1),
-  ])
+  assert day03.squares_are_equal(
+    day03.build_square(Point(0, 0), 1),
+    Square(p1: Point(0, 0), p2: Point(1, 0), p3: Point(1, 1), p4: Point(0, 1)),
+  )
 }
 
 pub fn find_squares_test() {
@@ -71,12 +68,15 @@ pub fn find_squares_test() {
   assert list.length(result) == 1
   let assert Ok(square) = list.first(result)
 
-  assert day03.squares_are_equal(square, [
-    day03.Point(x: 0, y: 0),
-    day03.Point(x: 4, y: 0),
-    day03.Point(x: 4, y: 4),
-    day03.Point(x: 0, y: 4),
-  ])
+  assert day03.squares_are_equal(
+    square,
+    Square(
+      p1: day03.Point(x: 0, y: 0),
+      p2: day03.Point(x: 4, y: 0),
+      p3: day03.Point(x: 4, y: 4),
+      p4: day03.Point(x: 0, y: 4),
+    ),
+  )
 }
 
 pub fn find_squares_finds_only_complete_squares_test() {
@@ -114,12 +114,15 @@ pub fn find_squares_finds_only_complete_squares_test() {
   assert list.length(result) == 1
   let assert Ok(square) = list.first(result)
 
-  assert day03.squares_are_equal(square, [
-    day03.Point(x: 1, y: 1),
-    day03.Point(x: 4, y: 1),
-    day03.Point(x: 4, y: 4),
-    day03.Point(x: 1, y: 4),
-  ])
+  assert day03.squares_are_equal(
+    square,
+    Square(
+      p1: day03.Point(x: 1, y: 1),
+      p2: day03.Point(x: 4, y: 1),
+      p3: day03.Point(x: 4, y: 4),
+      p4: day03.Point(x: 1, y: 4),
+    ),
+  )
 }
 
 pub fn part1_correctness_test() {
@@ -127,16 +130,15 @@ pub fn part1_correctness_test() {
   assert answer == "5"
 }
 
-pub fn compare_points_when_lt_test() {
-  assert day03.compare_points(Point(0, 1), Point(1, 0)) == order.Lt
-  assert day03.compare_points(Point(0, 1), Point(0, 2)) == order.Lt
-}
+pub fn part2_correctness_test() {
+  let assert Ok(answer) =
+    day03.part2(
+      "#.###
+.##.#
+##.##
+.#.#.
+.##.#",
+    )
 
-pub fn compare_points_when_eq_test() {
-  assert day03.compare_points(Point(0, 1), Point(0, 1)) == order.Eq
-}
-
-pub fn compare_points_when_gt_test() {
-  assert day03.compare_points(Point(1, 2), Point(1, 1)) == order.Gt
-  assert day03.compare_points(Point(0, 2), Point(0, 1)) == order.Gt
+  assert answer == "5"
 }
