@@ -48,13 +48,10 @@ make run DAYS="1 2" PART=1     # Several days
 gleam run -- --part 2 1 2     # Direct Gleam invocation
 ```
 
-Days 1 to 3 are registered in [`src/advent_2026.gleam`](src/advent_2026.gleam).
 The runner reports missing inputs, unregistered days, and part errors, continues
 with other selected days, and exits nonzero if anything fails.
 
-To add another day, copy the shape of
-[`src/days/day01.gleam`](src/days/day01.gleam), then import and register the
-new module in [`src/advent_2026.gleam`](src/advent_2026.gleam). Each part takes
+To scaffold another day's files (with hygen), run `make day DAY=n`. Each part takes
 the complete input string and returns `Result(String, String)`; return `Ok` for
 an answer or `Error` for a failure.
 
@@ -71,6 +68,3 @@ For example, put day 3 tests in `test/day03_test.gleam`. Add sample inputs
 under `test/fixtures/` rather than committing personal puzzle inputs, and load
 them with `fixture.day(3)` (`test/fixtures/day03.txt`) or `fixture.load("name")`
 (`test/fixtures/name.txt`) from [`test/fixture.gleam`](test/fixture.gleam).
-
-`test/fixtures/day01.txt` is synthetic data for the runner tests, not a puzzle
-example.
