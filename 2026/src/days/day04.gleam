@@ -1,5 +1,6 @@
 import gleam/int
 import gleam/list
+import gleam/result
 import gleam/string
 
 pub type Barcode =
@@ -18,15 +19,25 @@ pub type Symbol {
 // --- entrypoints ---
 
 pub fn part1(input: String) -> Result(String, String) {
-  parse(input)
+  use barcodes <- result.try(parse(input))
+
+  barcodes
   |> list.map(calculate_min_instructions)
   |> int.sum()
   |> int.to_string()
   |> Ok()
 }
 
-pub fn part2(_input: String) -> Result(String, String) {
-  Error("Not implemented")
+pub fn part2(input: String) -> Result(String, String) {
+  use barcodes <- result.try(parse(input |> string.replace("\n", "")))
+  use barcode <- result.try(
+    list.first(barcodes) |> result.replace_error("Empty input"),
+  )
+
+  barcode
+  |> calculate_min_instructions()
+  |> int.to_string()
+  |> Ok()
 }
 
 // --- end entrypoints
@@ -34,45 +45,47 @@ pub fn part2(_input: String) -> Result(String, String) {
 pub fn calculate_min_instructions(barcode: Barcode) -> Int {
   case barcode {
     [] -> 0
-    _ -> calculate_min_instructions_internal(barcode, 1)
+    _ -> find_period(barcode, 1)
   }
 }
 
-pub fn calculate_min_instructions_internal(
-  barcode: Barcode,
-  chunk_size: Int,
-) -> Int {
-  let is_min =
+fn find_period(barcode: Barcode, chunk_size: Int) -> Int {
+  let is_consistent =
     list.sized_chunk(barcode, into: chunk_size)
     |> list.transpose()
-    |> list.map(fn(col) {
-      list.filter(col, non_wildcard) |> list.unique() |> list.length()
+    |> list.all(fn(col) {
+      list.filter(col, non_wildcard) |> list.unique() |> list.length() <= 1
     })
-    |> list.all(fn(len) { len <= 1 })
 
-  case is_min {
+  case is_consistent {
     True -> chunk_size
-    False -> calculate_min_instructions_internal(barcode, chunk_size + 1)
+    False -> find_period(barcode, chunk_size + 1)
   }
 }
 
-pub fn parse(input: String) -> List(Barcode) {
-  string.trim(input)
-  |> string.split("\n")
-  |> list.map(fn(b) {
-    string.split(b, "")
-    |> list.filter_map(fn(c) {
-      case c {
-        "r" -> Ok(Red)
-        "o" -> Ok(Orange)
-        "y" -> Ok(Yellow)
-        "g" -> Ok(Green)
-        "b" -> Ok(Blue)
-        "v" -> Ok(Violet)
-        _ -> Ok(Illegible)
-      }
+pub fn parse(input: String) -> Result(List(Barcode), String) {
+  let barcodes =
+    string.trim(input)
+    |> string.split("\n")
+    |> list.map(fn(b) {
+      string.to_graphemes(b)
+      |> list.map(fn(c) {
+        case c {
+          "r" -> Red
+          "o" -> Orange
+          "y" -> Yellow
+          "g" -> Green
+          "b" -> Blue
+          "v" -> Violet
+          _ -> Illegible
+        }
+      })
     })
-  })
+
+  case barcodes {
+    [] -> Error("Empty input")
+    _ -> Ok(barcodes)
+  }
 }
 
 fn non_wildcard(s: Symbol) -> Bool {

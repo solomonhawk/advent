@@ -6,7 +6,23 @@ pub fn part1_is_not_implemented_test() {
 }
 
 pub fn part2_is_not_implemented_test() {
-  assert day04.part2("") == Error("Not implemented")
+  assert day04.part2(
+      "rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r",
+    )
+    == Ok("16")
 }
 
 pub fn parse_test() {
@@ -15,11 +31,11 @@ pub fn parse_test() {
 ?rv
 ???",
     )
-    == [
+    == Ok([
       [Red, Green, Blue],
       [Illegible, Red, Violet],
       [Illegible, Illegible, Illegible],
-    ]
+    ])
 }
 
 pub fn calculate_min_instructions_test() {
