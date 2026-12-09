@@ -1,6 +1,6 @@
 .PHONY: run input day test lint watch
 
-export DAY DAYS PART
+export DAY DAYS PART DEBUG
 
 run:
 	@bash scripts/run.sh

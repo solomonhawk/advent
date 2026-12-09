@@ -5,6 +5,7 @@ import days/day02
 import days/day03
 import days/day04
 import days/day05
+import days/day06
 import gleam/int
 import gleam/io
 import gleam/list
@@ -23,6 +24,7 @@ pub fn main() -> Nil {
         #(3, runner.Puzzle(day03.part1, day03.part2)),
         #(4, runner.Puzzle(day04.part1, day04.part2)),
         #(5, runner.Puzzle(day05.part1, day05.part2)),
+        #(6, runner.Puzzle(day06.part1, day06.part2)),
       ]
       let outcomes = runner.run(selection, "inputs", puzzles, print_outcome)
       case list.any(outcomes, has_error) {
