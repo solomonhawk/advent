@@ -2,7 +2,44 @@ import fixture
 import gleam/dict
 import gleam/set
 import lib/board
-import lib/square
+
+pub fn board_insert_bounds_error_test() {
+  let subject = board.new(5)
+
+  assert board.insert(subject, #(0, 6), 0) == Error("Invalid point")
+  assert board.insert(subject, #(6, 0), 0) == Error("Invalid point")
+  assert board.insert(subject, #(-1, 0), 0) == Error("Invalid point")
+  assert board.insert(subject, #(0, -1), 0) == Error("Invalid point")
+}
+
+pub fn board_insert_duplicate_error_test() {
+  let assert Ok(subject) =
+    board.new(5)
+    |> board.insert(#(0, 0), 0)
+
+  assert board.insert(subject, #(0, 1), 0) == Error("Duplicate value detected")
+}
+
+pub fn board_insert_success_test() {
+  let assert Ok(subject) =
+    board.new(5)
+    |> board.insert(#(0, 0), 0)
+
+  assert board.insert(subject, #(0, 1), 1)
+    == Ok(board.Board(
+      size: 5,
+      data: dict.from_list([#(#(0, 0), 0), #(#(0, 1), 1)]),
+      unique_values: set.from_list([0, 1]),
+    ))
+}
+
+pub fn can_insert_test() {
+  let assert Ok(subject) =
+    board.new(5)
+    |> board.insert(#(0, 0), 0)
+
+  assert board.can_insert(subject, #(0, 0), 1, fn(_) { set.new() }) == True
+}
 
 pub fn parse_test() {
   assert board.parse(fixture.day(6))
@@ -23,8 +60,8 @@ pub fn parse_test() {
 
 pub fn find_center_test() {
   let assert Ok(subject) =
-    square.new(5)
-    |> square.insert(#(2, 2), 1)
+    board.new(5)
+    |> board.insert(#(2, 2), 1)
 
   assert board.find_center(subject) == Ok(1)
 }
@@ -32,7 +69,7 @@ pub fn find_center_test() {
 pub fn filter_connection_candidates_test() {
   let assert Ok(map) = board.parse(fixture.day(6))
 
-  let t = fn(point: square.Point) {
+  let t = fn(point: board.Point) {
     board.filter_connection_candidates(
       from: set.from_list([1, 2, 3, 4, 5, 6, 7, 8, 9]),
       by: map,

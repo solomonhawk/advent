@@ -31,7 +31,6 @@ pub fn part_number(part: Part) -> Int {
   }
 }
 
-// nolint: stringly_typed_error -- messages are user-facing CLI text asserted in tests
 pub fn parse(arguments: List(String)) -> Result(Selection, String) {
   parse_arguments(arguments, [], [Part1, Part2], False)
 }
@@ -103,7 +102,7 @@ fn report(outcome: Outcome, on_outcome: fn(Outcome) -> Nil) -> Outcome {
   outcome
 }
 
-// nolint: stringly_typed_error, label_possible -- private recursive helper behind parse
+// nolint: label_possible -- private recursive helper behind parse
 fn parse_arguments(
   arguments: List(String),
   days: List(Int),
